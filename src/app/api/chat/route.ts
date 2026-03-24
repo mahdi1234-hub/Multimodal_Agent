@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getGroqModel } from "@/lib/groq";
 import { generateRAGResponse } from "@/lib/rag";
 import { searchWithFirecrawl } from "@/lib/firecrawl-search";
+import { searchWithTavily } from "@/lib/tavily-search";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 
 export async function POST(request: NextRequest) {
@@ -17,8 +18,11 @@ export async function POST(request: NextRequest) {
     let contextInfo = "";
 
     if (mode === "search") {
-      // Search mode: use Firecrawl to search the web
-      const searchResults = await searchWithFirecrawl(message);
+      // Search mode: use configured provider to search the web
+      const searchProvider = process.env.SEARCH_PROVIDER || "firecrawl";
+      const searchResults = searchProvider === "tavily"
+        ? await searchWithTavily(message)
+        : await searchWithFirecrawl(message);
       contextInfo = searchResults;
       systemPrompt = `You are a helpful AI assistant with web search capabilities. 
 You have searched the web for the user's query and found the following results. 
