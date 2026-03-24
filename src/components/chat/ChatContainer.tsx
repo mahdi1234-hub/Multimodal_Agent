@@ -189,7 +189,7 @@ export function ChatContainer() {
           isLoading={isLoading}
         />
         <p className="text-center text-xs text-neutral-400 pb-3">
-          Powered by Groq + Pinecone + Firecrawl
+          Powered by Groq + Pinecone + Firecrawl / Tavily
         </p>
       </div>
     </div>
